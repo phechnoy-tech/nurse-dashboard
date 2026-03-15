@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ตารางเวร พฤศจิกายน 2568 — รพ.ราชวิถี</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun','Segoe UI',sans-serif;background:#f5f4f0;color:#2c2c2a;font-size:14px}
+  .page{max-width:1280px;margin:0 auto;padding:20px 16px}
+  /* Header */
+  .hdr{background:#fff;border-radius:12px;border:0.5px solid #d3d1c7;padding:20px 24px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+  .hdr-left h1{font-size:20px;font-weight:600;color:#2c2c2a}
+  .hdr-left p{font-size:13px;color:#5f5e5a;margin-top:4px}
+  .hdr-badge{background:#E6F1FB;color:#185FA5;font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px;border:0.5px solid #B5D4F4}
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .sc{background:#fff;border-radius:10px;border:0.5px solid #d3d1c7;padding:14px 16px}
+  .sc-label{font-size:11px;color:#5f5e5a;margin-bottom:6px;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+  .sc-val{font-size:28px;font-weight:600}
+  .sc-sub{font-size:11px;color:#888780;margin-top:3px}
+  /* Tabs */
+  .tab-bar{display:flex;background:#fff;border-radius:10px;border:0.5px solid #d3d1c7;padding:6px;margin-bottom:16px;gap:4px}
+  .tab{flex:1;font-size:13px;font-weight:500;padding:9px 16px;border:none;background:transparent;color:#5f5e5a;cursor:pointer;border-radius:8px;transition:all .15s;font-family:inherit}
+  .tab.active{background:#E6F1FB;color:#185FA5}
+  /* Controls */
+  .ctrls{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .ctrl-label{font-size:13px;color:#5f5e5a;font-weight:500}
+  .fbtn{font-size:12px;padding:6px 14px;border:0.5px solid #b4b2a9;border-radius:20px;background:#fff;color:#5f5e5a;cursor:pointer;transition:all .15s;font-family:inherit}
+  .fbtn:hover{background:#f1efe8}
+  .fbtn.active{background:#E6F1FB;color:#185FA5;border-color:#B5D4F4;font-weight:500}
+  .sbox{flex:1;min-width:160px;max-width:240px;font-size:13px;padding:7px 12px;border:0.5px solid #b4b2a9;border-radius:8px;background:#fff;color:#2c2c2a;font-family:inherit;outline:none}
+  .sbox:focus{border-color:#378ADD;box-shadow:0 0 0 3px rgba(55,138,221,0.12)}
+  /* Legend */
+  .legbox{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:#fff;border:0.5px solid #d3d1c7;border-radius:10px}
+  .li{display:flex;align-items:center;gap:5px;font-size:11px;color:#5f5e5a}
+  .lb{min-width:26px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;padding:0 4px}
+  /* Table */
+  .tw{overflow-x:auto;background:#fff;border-radius:10px;border:0.5px solid #d3d1c7}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:950px}
+  thead th{background:#f1efe8;padding:7px 4px;text-align:center;font-weight:600;font-size:11px;color:#5f5e5a;border-bottom:0.5px solid #d3d1c7;position:sticky;top:0;z-index:2}
+  thead th.nc{text-align:left;padding-left:12px;min-width:130px;position:sticky;left:0;z-index:3;background:#f1efe8}
+  thead th.we{background:#e8e6df}
+  tbody tr{border-bottom:0.5px solid #e8e6df}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:#f8f7f3}
+  td{padding:4px 3px;text-align:center;vertical-align:middle}
+  td.nm{text-align:left;padding-left:12px;white-space:nowrap;position:sticky;left:0;background:#fff;border-right:0.5px solid #e8e6df;z-index:1;font-size:12px}
+  tbody tr:hover td.nm{background:#f8f7f3}
+  td.tc{font-size:11px;color:#888780;font-weight:600;min-width:30px;background:#f8f7f3}
+  td.we{background:#f5f3ec}
+  .bdg{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:20px;border-radius:4px;font-size:10px;font-weight:600;padding:0 3px}
+  .b0{background:#daeaf8;color:#185FA5}
+  .b1{background:#fde8cc;color:#b05010}
+  .b2{background:#ede0f8;color:#5030a0}
+  .b3{background:#fcdcdc;color:#a02020}
+  .b4{background:#d4f0e6;color:#0a7060}
+  .b5{background:#f5edbb;color:#756000}
+  .b6{background:#dcdcf5;color:#2828a0}
+  .b7{background:#f5dced;color:#802060}
+  .b8{background:#d4e8f8;color:#003d80}
+  .b9{background:#dff0cc;color:#3a5810}
+  .bx{color:transparent}
+  .gr td{background:#f1efe8!important;font-size:11px;color:#5f5e5a;font-weight:600;padding:5px 12px;text-align:left;border-bottom:0.5px solid #d3d1c7}
+  /* Charts */
+  .cg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .cc{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;padding:18px 20px}
+  .cc.full{grid-column:1/-1}
+  .cc-title{font-size:14px;font-weight:600;color:#2c2c2a;margin-bottom:3px}
+  .cc-sub{font-size:11px;color:#888780;margin-bottom:14px}
+  .cw{position:relative}
+  /* Footer */
+  .footer{text-align:center;font-size:11px;color:#888780;margin-top:20px;padding-top:14px;border-top:0.5px solid #d3d1c7}
+  @media(max-width:700px){
+    .stats{grid-template-columns:1fr 1fr}
+    .cg{grid-template-columns:1fr}
+    .cc.full{grid-column:1}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="hdr">
+  <div class="hdr-left">
+    <h1>🏥 Dashboard ตารางเวร — พฤศจิกายน 2568</h1>
+    <p>งานการพยาบาลผู้ป่วยผ่าตัด · กลุ่มงานการพยาบาลผู้ป่วยใน · โรงพยาบาลราชวิถี</p>
+  </div>
+  <span class="hdr-badge">เวรจัด · 30 วัน</span>
+</div>
+
+<div class="stats" id="sa"></div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('sc')">📋 ตารางเวร</button>
+  <button class="tab" onclick="showTab('su')">📊 สรุปภาพรวม</button>
+</div>
+
+<!-- Schedule Tab -->
+<div id="tab-sc">
+  <div class="ctrls">
+    <span class="ctrl-label">กลุ่ม:</span>
+    <button class="fbtn active" onclick="fg(this,'all')">ทั้งหมด</button>
+    <button class="fbtn" onclick="fg(this,'g1')">กลุ่ม 1 (Supply/Stand by)</button>
+    <button class="fbtn" onclick="fg(this,'g2')">กลุ่ม 2 (เวรปกติ)</button>
+    <button class="fbtn" onclick="fg(this,'g3')">กลุ่ม 3 (ผลัดแลก)</button>
+    <button class="fbtn" onclick="fg(this,'g4')">กลุ่ม 4 (BD/Ward)</button>
+    <input class="sbox" id="srch" type="text" placeholder="🔍 ค้นหาชื่อพยาบาล…" oninput="ds(this.value)">
+  </div>
+  <div class="legbox">
+    <div class="li"><span class="lb b0">/</span>เวรดึก 20-08 น.</div>
+    <div class="li"><span class="lb b0">ä</span>หน.เวร 16-20 น.</div>
+    <div class="li"><span class="lb b0">h/</span>ดึกตึกสอาด</div>
+    <div class="li"><span class="lb b2">p</span>หน.เวรดึก 20-08</div>
+    <div class="li"><span class="lb b1">X</span>หยุด 08-20 น.</div>
+    <div class="li"><span class="lb b3">H</span>ตึกสอาด-หยุด</div>
+    <div class="li"><span class="lb b4">TL/TM</span>หัวหน้าเวร</div>
+    <div class="li"><span class="lb b3">PR</span>พิเศษ</div>
+    <div class="li"><span class="lb b5">XS</span>Supply 16-20</div>
+    <div class="li"><span class="lb b6">BD</span>ตึกสอาด</div>
+    <div class="li"><span class="lb b7">TS</span>TS</div>
+    <div class="li"><span class="lb b8">HT</span>HT</div>
+    <div class="li"><span class="lb b9">VAC</span>ลาพักร้อน</div>
+  </div>
+  <div class="tw">
+    <table><thead><tr id="hr"></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+
+<!-- Summary Tab -->
+<div id="tab-su" style="display:none">
+  <div class="cg">
+    <div class="cc">
+      <div class="cc-title">Top 15 — พยาบาลที่มีเวรมากที่สุด</div>
+      <div class="cc-sub">นับเฉพาะวันที่มีการจัดเวร (ทุกประเภท)</div>
+      <div class="cw" style="height:360px"><canvas id="ch1"></canvas></div>
+    </div>
+    <div class="cc">
+      <div class="cc-title">สัดส่วนประเภทเวร</div>
+      <div class="cc-sub">จำแนกตามรหัสประเภทเวรหลัก</div>
+      <div class="cw" style="height:300px"><canvas id="ch2"></canvas></div>
+    </div>
+    <div class="cc full">
+      <div class="cc-title">จำนวนพยาบาลปฏิบัติงานแต่ละวัน — พฤศจิกายน 2568</div>
+      <div class="cc-sub">แถบสีเทา = วันหยุดเสาร์-อาทิตย์</div>
+      <div class="cw" style="height:230px"><canvas id="ch3"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Dashboard ตารางเวร พฤศจิกายน 2568 · วิทยาลัยพยาบาลคริสเตียน · สร้างด้วย Claude AI
+</div>
+
+</div><!-- end .page -->
+
+<script>
+const DAYS=30, SDW=6; // Nov 1 2025 = Saturday
+const WE=new Set();
+for(let d=1;d<=30;d++){const w=(SDW+(d-1))%7;if(w===0||w===6)WE.add(d);}
+const DW=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const GN={
+  g1:'กลุ่ม 1 — Supply / Stand by (ลำดับ 1–10)',
+  g2:'กลุ่ม 2 — เวรปกติ (ลำดับ 1–16)',
+  g3:'กลุ่ม 3 — ผลัดแลก (ลำดับ 17–32)',
+  g4:'กลุ่ม 4 — BD / Transplant / Ward'
+};
+
+const DATA=[
+  {n:'น.ส.ขนิษฐา',g:'g1',s:{}},
+  {n:'นางไกรศรี',g:'g1',s:{7:'XS',18:'XS',27:'XS'}},
+  {n:'น.ส.ปัญจภัทร',g:'g1',s:{}},
+  {n:'นางสุมลฑา',g:'g1',s:{10:'XS',19:'XS',28:'XS'}},
+  {n:'น.ส.อนงค์',g:'g1',s:{11:'XS',20:'XS'}},
+  {n:'นางศตญา',g:'g1',s:{}},
+  {n:'น.ส.วัชรี',g:'g1',s:{3:'XS',12:'XS',21:'XS'}},
+  {n:'น.ส.จินต์จุทา',g:'g1',s:{4:'XS',13:'XS',23:'XS'}},
+  {n:'น.ส.พัชรินทร์',g:'g1',s:{5:'XS',14:'XS',25:'XS'}},
+  {n:'น.ส.เสาวลักษณ์',g:'g1',s:{3:'X',5:'X',6:'XS',10:'X',11:'X',12:'X',16:'XS',17:'X',19:'X',23:'X',26:'XS',28:'X'}},
+  {n:'น.ส.รัตน์วรี',g:'g2',s:{1:'/',3:'ä',4:'TL',5:'PR/',7:'X',9:'p',11:'X',13:'/',15:'ä',17:'PRh/',19:'X',20:'/ส',21:'p',23:'H',24:'TL',25:'/',27:'ä',28:'/',30:'/'}},
+  {n:'น.ส.วันเพ็ญ',g:'g2',s:{2:'p',4:'X',5:'TL',6:'p',8:'ä',10:'/',12:'X',13:'PRTL',14:'p',16:'H',17:'h/',19:'X',20:'/ส',21:'p',22:'pPR',23:'TL',24:'/',26:'X',27:'/'}},
+  {n:'นายพิษณุ',g:'g2',s:{1:'h/',3:'p',5:'X',6:'TL',7:'PR/',9:'X',10:'/ส',11:'p',13:'ä',14:'TL',15:'h/',17:'ä',19:'/',21:'ä',23:'p',25:'X',26:'PR',27:'/',29:'ä',30:'TL'}},
+  {n:'น.ส.ฤทัยรัตน์',g:'g2',s:{2:'H',3:'TL',4:'pPR',6:'ä',8:'h/',9:'ä',11:'p',14:'X',15:'TL',16:'/',18:'X',19:'PR',20:'h/',22:'ä',23:'TL',24:'h/',26:'ä',28:'/',30:'H'}},
+  {n:'นางนงนุช',g:'g2',s:{1:'ä',3:'X',5:'p',7:'X',8:'TL',9:'h/',11:'ä',12:'PRTL',13:'h/',15:'H',17:'p',19:'ä',20:'TL',21:'/',23:'ä',25:'PRh/',27:'X',28:'p',30:'/'}},
+  {n:'น.ส.ศิริพร',g:'g2',s:{2:'/',4:'ä',5:'/ส',6:'/',7:'TL',8:'H',9:'PRh/',11:'X',13:'/',15:'ä',16:'TL',17:'p',19:'PR/',20:'TL',21:'h/',23:'ä',25:'h/',27:'ä',29:'p'}},
+  {n:'น.ส.วธิดา',g:'g2',s:{1:'X',2:'TL',3:'h/',5:'X',7:'p',9:'ä',11:'/',13:'X',14:'PR/ส',15:'p',17:'X',19:'h/',21:'X',22:'TL',23:'/',25:'X',26:'TL',27:'PRh/',29:'H'}},
+  {n:'น.ส.วิสุตา',g:'g2',s:{1:'TL',2:'ä',4:'h/',6:'X',8:'p',10:'X',11:'PR',12:'h/',14:'ä',16:'/',18:'ä',19:'/ส',20:'/',29:'TL',30:'ä'}},
+  {n:'น.ส.อาทิตยา',g:'g2',s:{1:'p',3:'/ส',5:'/',7:'ä',9:'/',11:'X',13:'p',15:'/',16:'TL',17:'/',19:'X',21:'PR/',23:'X',24:'X',25:'/',27:'X',28:'PR',29:'p'}},
+  {n:'น.ส.ยุวดี',g:'g2',s:{2:'h/',4:'X',6:'PRh/',8:'X',9:'TL',10:'/',12:'ä',14:'h/',16:'X',18:'PR/',20:'ä',22:'/',24:'X',26:'p',27:'TL',28:'X',30:'/'}},
+  {n:'น.ส.สโรชา',g:'g2',s:{1:'H',3:'PR/',5:'ä',7:'h/',8:'H',9:'TL',11:'h/',12:'X',13:'Vac',14:'/',16:'Vac',17:'TL',18:'p',21:'X',23:'h/',25:'ä',27:'/',29:'X'}},
+  {n:'น.ส.ปวรวรรณ',g:'g2',s:{2:'X',4:'/',6:'ä',8:'/',10:'X',11:'PRTL',12:'p',14:'X',16:'/',18:'X',19:'PRTL',20:'/',22:'X',24:'p',26:'ä',27:'X',28:'/',30:'X SU'}},
+  {n:'นายเนตรเทพ',g:'g2',s:{1:'/',3:'X',5:'h/',7:'X',9:'/',11:'X',12:'/ส',13:'/',15:'X SU',17:'/',19:'X',21:'h/',23:'X',25:'/',27:'X',28:'TL',29:'h/'}},
+  {n:'น.ส.หนึ่งฤดี',g:'g2',s:{2:'/',4:'X',6:'/',8:'X SU',10:'/',12:'X',13:'TM',14:'/',16:'X',17:'/ส',18:'/',20:'X',22:'/',24:'X',26:'/',28:'X',29:'TM',30:'/'}},
+  {n:'น.ส.ปารีซะห์',g:'g2',s:{1:'X',3:'/',5:'X',6:'TM',7:'/',9:'X SU',11:'/',13:'X',15:'/',17:'X',18:'/ส',19:'/',21:'X',23:'/',25:'X',26:'TM',27:'/',29:'/'}},
+  {n:'น.ส.นอร์มา',g:'g2',s:{2:'X SU',4:'/',6:'/',8:'/',10:'X',12:'/',14:'X',15:'X',16:'/',18:'X',19:'X',20:'/',22:'X',23:'TM',24:'/',26:'X',27:'/ส',28:'/',30:'X'}},
+  {n:'น.ส.เมรียา',g:'g3',s:{1:'/',3:'X',4:'BD1',5:'/',7:'X',8:'X',9:'/',11:'X',15:'X',17:'/',21:'/',22:'TM',23:'/',25:'X',26:'/ส',27:'/',29:'/',30:'TM'}},
+  {n:'น.ส.ภาษชยา',g:'g3',s:{1:'TM',2:'/',4:'X',6:'/',8:'X',10:'/',12:'X',13:'BD1',14:'/',16:'X SU',17:'TM',18:'/',21:'X',23:'/',25:'/',28:'/',30:'/'}},
+  {n:'นายสุรินทร์',g:'g3',s:{1:'X SU',3:'/',4:'X',5:'X',6:'/',8:'X',10:'/',11:'TM',12:'/',14:'/',16:'X',18:'BD1',19:'/',21:'X',24:'/',26:'/',27:'X',29:'/'}},
+  {n:'น.ส.ณิชนันทน์',g:'g3',s:{2:'X',3:'BD1',4:'/',6:'X',7:'TM',8:'/',10:'/ส',17:'Vac',19:'/',21:'X SU',22:'X',23:'/',25:'X',26:'/',28:'X',29:'/'}},
+  {n:'น.ส.ศศิธร',g:'g3',s:{1:'/',3:'X',4:'/ส',5:'/',7:'X',9:'/',11:'X',12:'BD1',13:'/',15:'X SU',17:'/',18:'TM',19:'X',21:'/',22:'TM',23:'X',25:'/',27:'/',28:'X',30:'/'}},
+  {n:'นายบูรฮัน',g:'g3',s:{2:'/',4:'X',5:'TM',6:'/',8:'X',10:'/',12:'X',14:'/',16:'X',18:'BD1',19:'/',21:'X',22:'TM',23:'/',25:'X',26:'/ส',27:'/',29:'X',30:'X'}},
+  {n:'น.ส.รัชมีกร',g:'g3',s:{1:'X',2:'TM',3:'/',5:'X',6:'BD1',7:'/',9:'X',11:'/',13:'X',14:'/ส',15:'/',17:'X',19:'/',21:'/ส',23:'/',25:'/',27:'X',28:'TM',29:'/'}},
+  {n:'น.ส.ชาลิสา',g:'g3',s:{2:'X SU',3:'TM',4:'/',6:'X',8:'/',10:'X',11:'BD1',12:'/',14:'X',15:'TM',16:'/',18:'X',20:'/',23:'X',25:'/',28:'X',30:'X'}},
+  {n:'น.ส.จิราภรณ์',g:'g3',s:{1:'/',3:'X',4:'TM',5:'/',7:'/',9:'/',11:'X',14:'/',16:'X',17:'TM',18:'/',20:'X',21:'BD1',22:'/',24:'X SU',27:'/',29:'X',30:'/ส'}},
+  {n:'น.ส.พิมพกานต์',g:'g3',s:{2:'/',4:'X',5:'BDH',6:'/',8:'X SU',9:'TM',10:'/ส',13:'X',15:'/',16:'X SU',19:'/',21:'X',24:'/',26:'X',27:'TM',28:'/',30:'BDH'}},
+  {n:'น.ส.ดาลิกา',g:'g3',s:{1:'X SU',3:'/',5:'X',7:'/',9:'X',10:'BDH',11:'/',13:'X',14:'TM',15:'/',17:'X',19:'/',21:'X',24:'TM',25:'/',27:'X',28:'/ส',29:'/'}},
+  {n:'น.ส.นัจมีย์',g:'g3',s:{2:'X SU',4:'/',7:'X',8:'/ส',9:'/',11:'X',12:'TM',13:'/',15:'X',17:'/ส',19:'BDH',20:'/',22:'X SU',25:'X',27:'TM',28:'/',30:'X'}},
+  {n:'น.ส.ศศิวิมล',g:'g3',s:{1:'/',3:'BDH',4:'/ส',5:'/',7:'X',9:'/',11:'X',14:'/',16:'X',17:'TS',18:'/',21:'X',22:'BDH',23:'/',25:'X SU',27:'/ส',28:'TS',29:'BDH',30:'/'}},
+  {n:'น.ส.กนกวรรณ',g:'g3',s:{2:'/',4:'X',6:'/ส',7:'BDH',8:'TM',10:'/',12:'X',15:'/',17:'X',19:'BDH',20:'/ส',21:'TM',22:'X',24:'/',26:'X',27:'BD1',28:'/',30:'X'}},
+  {n:'น.ส.อาอีซะฮ์',g:'g3',s:{1:'X',3:'/ส',4:'X',5:'X',6:'/',8:'X SU',9:'TM',10:'/',12:'BDH',15:'/',17:'X',19:'/',21:'X',25:'TM',26:'X',27:'BDH',28:'/',30:'X'}},
+  {n:'น.ส.แสงฤดี',g:'g3',s:{2:'X',3:'X',4:'/',6:'X',7:'TS',8:'/',10:'X',11:'BDH',12:'/ส',14:'BDH',16:'/',18:'X',21:'X',23:'BDH',24:'/',26:'X',28:'/ส',30:'X SU'}},
+  {n:'น.ส.อารยา',g:'g4',s:{4:'BD2',7:'X',11:'BD2',15:'X',17:'BD2',19:'X',21:'BD2',23:'X',25:'BD2'}},
+  {n:'น.ส.ดรุณี',g:'g4',s:{5:'BD2',10:'X',13:'X',16:'BD2',20:'X',22:'BD2',26:'X',28:'BD2',29:'X',30:'X'}},
+  {n:'น.ส.สุภารัตน์',g:'g4',s:{3:'BD2',7:'BD2',10:'X',15:'BD2',20:'X',21:'BD2',26:'X',28:'X',29:'BD2'}},
+  {n:'นายเลิศศักดิ์',g:'g4',s:{3:'X',7:'X',9:'BD2',13:'X',15:'X',20:'BD2',21:'X',22:'X',24:'BD2',26:'X',27:'X',29:'BD2',30:'X'}},
+  {n:'น.ส.บลาลี',g:'g4',s:{5:'X',7:'BD2',11:'BD2',12:'X',16:'BD2',20:'X',22:'X',24:'BD2',26:'X',27:'BD2',28:'BD2',29:'X'}},
+  {n:'นายสาปูวัน',g:'g4',s:{3:'BD3',7:'BD3',12:'XS',15:'BD3',17:'BD3',20:'XS',25:'BD3',26:'XS',29:'BD3'}},
+  {n:'นายนิติพนธ์',g:'g4',s:{3:'XS',4:'BD3',9:'XS',14:'XS',20:'BD3',21:'XS',25:'BD3',27:'XS',28:'BD3'}},
+  {n:'น.ส.ณัฏฐ์จิรา',g:'g4',s:{4:'XS',5:'BD3',10:'XS',14:'XS',21:'BD3',24:'XS',27:'BD3',28:'XS'}},
+  {n:'น.ส.นาเดีย',g:'g4',s:{5:'XS',11:'BD3',13:'XS',21:'XS',25:'BD3',27:'BD3'}},
+  {n:'น.ส.วศินี',g:'g4',s:{6:'XS',7:'BD3',12:'BD3',14:'XS',20:'BD3',23:'XS',27:'BD3',28:'BD3'}},
+  {n:'นายสิทธินนท์',g:'g4',s:{7:'XS',9:'BD3',12:'BD3',17:'XS',25:'XS',27:'BD3'}},
+  {n:'น.ส.ช่อผกา',g:'g4',s:{3:'XS',11:'XS',20:'XS',22:'XS',25:'XS'}},
+  {n:'น.ส.นาตาชา',g:'g4',s:{4:'XS',11:'XS',25:'XS',29:'XS'}},
+  {n:'น.ส.ใบบัว',g:'g4',s:{5:'XS',8:'XS',14:'XS',30:'XS'}},
+  {n:'นางปรางทิพย์',g:'g4',s:{1:'BD',2:'BD',3:'BD',4:'BD',5:'BD',8:'BD',9:'BD',10:'BD',11:'BD',12:'BD',17:'BD',18:'BD',19:'BD',20:'BD',21:'BD',23:'BD',24:'BD',25:'BD',26:'BD',27:'BD'}},
+  {n:'น.ส.วิชาณี',g:'g4',s:{1:'/',3:'/',5:'X',6:'HT',7:'/',9:'X',10:'HT',11:'/',13:'X',15:'/',17:'X',19:'X',21:'/',23:'X',25:'/',27:'X',29:'p',30:'X'}},
+  {n:'น.ส.สรีนรา',g:'g4',s:{2:'X',3:'HT',4:'/',6:'X',8:'/',10:'X',11:'HT',12:'/',14:'X',16:'p',18:'X',19:'HT',20:'/',22:'X',23:'HT',24:'/',26:'X',28:'X',29:'/',30:'X'}},
+  {n:'น.ส.อรนุช',g:'g4',s:{1:'HT',3:'X',4:'X',5:'/',7:'X',8:'HT',9:'/',11:'X',13:'/',15:'X',17:'/',21:'X',24:'/',25:'X',26:'p',28:'X',29:'X',30:'/'}},
+  {n:'น.ส.ธีรา',g:'g4',s:{1:'X',2:'/',4:'X',5:'HT',6:'/',8:'X',10:'p',12:'X',13:'HT',14:'/',16:'X',18:'/',21:'X',23:'/',25:'/',27:'X',28:'HT',29:'/',30:'X'}},
+  {n:'น.ส.พนิดา',g:'g4',s:{2:'X',3:'X',4:'HT',5:'/',7:'X',8:'HT',9:'/',11:'X',12:'X',13:'HT',14:'/',16:'X',18:'/',19:'X',20:'p',22:'X',24:'/',25:'X',26:'X',27:'/',29:'X',30:'HT'}},
+  {n:'น.ส.พรพรรณ',g:'g4',s:{1:'/',3:'ä',4:'PR',5:'X',6:'p',8:'X',10:'X',11:'p',13:'X',14:'X',15:'HT',16:'/',18:'X',21:'PR',22:'/',24:'X',26:'HT',28:'/',30:'ä'}},
+  {n:'น.ส.พิมพ์พิไล',g:'g4',s:{2:'/',4:'X',6:'X',7:'/',9:'X',11:'X',12:'/',14:'X',16:'HT',17:'/',19:'X',20:'X',21:'HT',22:'/',24:'X',26:'X',27:'HT',28:'/',30:'X'}},
+  {n:'น.ส.วิรัลยุพา',g:'g4',s:{2:'HT',3:'/',5:'X',7:'X',8:'/',10:'X',12:'X',13:'/',15:'X',17:'HT',18:'/',20:'X',21:'X',23:'X',24:'/',26:'X',27:'X',28:'HT',29:'/',30:'X'}},
+  {n:'น.ส.นัชลา',g:'g4',s:{1:'X',3:'/',5:'X',6:'HT',9:'/',10:'X',11:'HT',13:'/',14:'X SU',15:'HT',17:'/',20:'X',21:'X',22:'HT',25:'HT',27:'/',28:'X',30:'/'}},
+];
+
+function bcls(v){
+  if(!v||v==='-') return 'bx';
+  const u=v.toUpperCase();
+  if(u.includes('VAC')||v.toLowerCase().includes('vac')) return 'b9';
+  if(u.includes('XS')) return 'b5';
+  if(u.startsWith('BD')||u==='BD') return 'b6';
+  if(u.includes('TS')) return 'b7';
+  if(u.includes('HT')) return 'b8';
+  if(u.includes('TL')||u.includes('TM')) return 'b4';
+  if(u.includes('PR')) return 'b3';
+  if(u==='X'||u.startsWith('X ')) return 'b1';
+  if(v==='H') return 'b3';
+  if(v==='p'||v==='h/'||v==='ä') return 'b0';
+  if(v.includes('/')) return 'b0';
+  return 'bx';
+}
+function dv(v){if(!v)return '';return v.length<=4?v:v.slice(0,4);}
+
+// Build header
+const hr=document.getElementById('hr');
+let hh='<th class="nc">ชื่อพยาบาล</th>';
+for(let d=1;d<=DAYS;d++){
+  const we=WE.has(d);
+  hh+=`<th class="${we?'we':''}" style="min-width:27px"><div style="font-size:9px;opacity:.65">${DW[(SDW+(d-1))%7]}</div><div>${d}</div></th>`;
+}
+hh+='<th style="min-width:32px;font-size:10px;background:#e8e6df">รวม</th>';
+hr.innerHTML=hh;
+
+let curG='all', srch='';
+function fg(btn,g){
+  curG=g;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  rend();
+}
+function ds(v){srch=v.toLowerCase();rend();}
+
+function rend(){
+  const tb=document.getElementById('tb');
+  let html='',lastG='';
+  DATA.forEach(p=>{
+    if(curG!=='all'&&p.g!==curG) return;
+    if(srch&&!p.n.toLowerCase().includes(srch)) return;
+    if(p.g!==lastG){
+      html+=`<tr class="gr"><td colspan="${DAYS+2}">${GN[p.g]||p.g}</td></tr>`;
+      lastG=p.g;
+    }
+    const tot=Object.values(p.s).filter(v=>v&&v!=='-').length;
+    let row=`<tr><td class="nm">${p.n}</td>`;
+    for(let d=1;d<=DAYS;d++){
+      const v=p.s[d]||'';
+      const we=WE.has(d);
+      row+=`<td class="${we?'we':''}"><span class="bdg ${bcls(v)}">${dv(v)}</span></td>`;
+    }
+    row+=`<td class="tc">${tot}</td></tr>`;
+    html+=row;
+  });
+  if(!html) html=`<tr><td colspan="${DAYS+2}" style="text-align:center;padding:24px;color:#888780">ไม่พบข้อมูล</td></tr>`;
+  tb.innerHTML=html;
+  updStats();
+}
+
+function updStats(){
+  let tot=0,night=0,day=0,xs=0;
+  DATA.forEach(p=>Object.values(p.s).forEach(v=>{
+    if(!v||v==='-') return;
+    tot++;
+    const u=v.toUpperCase();
+    if(u.includes('XS')) xs++;
+    else if(v.includes('/')||v==='ä'||v==='p'||v==='h/') night++;
+    else if(v==='X'||u.startsWith('BD')||v==='H') day++;
+  }));
+  document.getElementById('sa').innerHTML=`
+    <div class="sc"><div class="sc-label">พยาบาลทั้งหมด</div><div class="sc-val" style="color:#185FA5">${DATA.length}</div><div class="sc-sub">คน</div></div>
+    <div class="sc"><div class="sc-label">เวรรวมทุกประเภท</div><div class="sc-val" style="color:#0a7060">${tot}</div><div class="sc-sub">ครั้ง / เดือน</div></div>
+    <div class="sc"><div class="sc-label">เวรดึก</div><div class="sc-val" style="color:#5030a0">${night}</div><div class="sc-sub">ครั้ง</div></div>
+    <div class="sc"><div class="sc-label">เวรกลางวัน / BD</div><div class="sc-val" style="color:#b05010">${day}</div><div class="sc-sub">ครั้ง</div></div>
+  `;
+}
+rend();
+
+// Tab switch
+function showTab(t){
+  document.getElementById('tab-sc').style.display=t==='sc'?'':'none';
+  document.getElementById('tab-su').style.display=t==='su'?'':'none';
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.classList.toggle('active',(t==='sc'&&b.textContent.includes('ตารางเวร'))||(t==='su'&&b.textContent.includes('สรุป')));
+  });
+  if(t==='su') setTimeout(initCharts,60);
+}
+
+// Charts
+let c1,c2,c3;
+function initCharts(){
+  if(c1) return;
+  const textCol='rgba(50,50,50,0.85)';
+  const gridCol='rgba(0,0,0,0.06)';
+
+  // Chart 1: Top 15 horizontal bar
+  const scored=[...DATA].map(p=>({n:p.n,c:Object.values(p.s).filter(v=>v&&v!=='-').length}))
+    .sort((a,b)=>b.c-a.c).slice(0,15);
+  const pal=['#378ADD','#1D9E75','#BA7517','#D85A30','#7F77DD','#D4537E',
+             '#185FA5','#0F6E56','#854F0B','#993C1D','#534AB7','#993556','#639922','#E24B4A','#0C447C'];
+  c1=new Chart(document.getElementById('ch1'),{
+    type:'bar',
+    data:{
+      labels:scored.map(p=>p.n),
+      datasets:[{
+        data:scored.map(p=>p.c),
+        backgroundColor:pal,
+        borderRadius:6,
+        borderSkipped:false,
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:ctx=>`  ${ctx.raw} เวร`,
+            title:ctx=>ctx[0].label
+          }
+        }
+      },
+      scales:{
+        x:{
+          grid:{color:gridCol},
+          ticks:{color:textCol,font:{size:11,family:'Sarabun'}},
+          title:{display:true,text:'จำนวนเวร (ครั้ง)',color:textCol,font:{size:11,family:'Sarabun'}}
+        },
+        y:{
+          grid:{display:false},
+          ticks:{color:textCol,font:{size:11,family:'Sarabun'}}
+        }
+      }
+    }
+  });
+
+  // Chart 2: Doughnut
+  const types={'เวรดึก (/)':0,'หยุด 08-20 (X)':0,'Supply (XS)':0,'ตึกสอาด (BD)':0,'หัวหน้าเวร':0,'HT':0,'TS':0,'อื่นๆ':0};
+  DATA.forEach(p=>Object.values(p.s).forEach(v=>{
+    if(!v||v==='-') return;
+    const u=v.toUpperCase();
+    if(u.includes('XS')) types['Supply (XS)']++;
+    else if(u.startsWith('BD')||u==='BD') types['ตึกสอาด (BD)']++;
+    else if(u.includes('HT')) types['HT']++;
+    else if(u.includes('TS')) types['TS']++;
+    else if(u.includes('TL')||u.includes('TM')) types['หัวหน้าเวร']++;
+    else if(v==='X'||u.startsWith('X ')) types['หยุด 08-20 (X)']++;
+    else if(v.includes('/')||v==='ä'||v==='p'||v==='h/') types['เวรดึก (/)']++;
+    else types['อื่นๆ']++;
+  }));
+  const tKeys=Object.keys(types).filter(k=>types[k]>0);
+  const tVals=tKeys.map(k=>types[k]);
+  const total=tVals.reduce((a,b)=>a+b,0);
+  const dPal=['#378ADD','#EF9F27','#BA7517','#534AB7','#1D9E75','#D85A30','#D4537E','#888780'];
+  c2=new Chart(document.getElementById('ch2'),{
+    type:'doughnut',
+    data:{labels:tKeys,datasets:[{data:tVals,backgroundColor:dPal,borderWidth:2,borderColor:'#ffffff',hoverOffset:8}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'55%',
+      plugins:{
+        legend:{position:'bottom',labels:{color:textCol,font:{size:11,family:'Sarabun'},padding:10,boxWidth:12,boxHeight:12}},
+        tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw} ครั้ง (${Math.round(ctx.raw/total*100)}%)`}}
+      }
+    }
+  });
+
+  // Chart 3: Daily bar
+  const dayCounts=Array(31).fill(0);
+  DATA.forEach(p=>Object.entries(p.s).forEach(([d,v])=>{if(v&&v!=='-') dayCounts[parseInt(d)]++;}));
+  const labels=[],vals=[],bgs=[];
+  for(let d=1;d<=30;d++){
+    labels.push(`${DW[(SDW+(d-1))%7]} ${d}`);
+    vals.push(dayCounts[d]);
+    bgs.push(WE.has(d)?'rgba(136,135,128,0.5)':'#378ADD');
+  }
+  c3=new Chart(document.getElementById('ch3'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{label:'จำนวนพยาบาล',data:vals,backgroundColor:bgs,borderRadius:4,borderSkipped:false}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`${ctx.raw} คน`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{color:textCol,font:{size:10,family:'Sarabun'},maxRotation:45}},
+        y:{
+          grid:{color:gridCol},
+          ticks:{color:textCol,font:{size:11,family:'Sarabun'}},
+          title:{display:true,text:'จำนวน (คน)',color:textCol,font:{size:11,family:'Sarabun'}}
+        }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
